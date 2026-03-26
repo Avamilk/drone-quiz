@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A1/A3 Drone Eksamen — Quiz</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #002C74 0%, #1a4a8a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { color: white; font-size: 1.5rem; margin-bottom: 8px; }
+        .subtitle { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-bottom: 20px; }
+        .progress-bar {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: #1cb56d;
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .card h2 { color: #002C74; font-size: 1rem; margin-bottom: 12px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px; }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .q-num { font-size: 0.75rem; color: #888; font-weight: 600; }
+        .q-topic { font-size: 0.7rem; background: #e8edf5; color: #002C74; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+        .q-text {
+            font-size: 1rem;
+            color: #222;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            background: #f5f6f9;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .option:hover { background: #e8edf5; }
+        .option:active { transform: scale(0.98); }
+        .option.selected {
+            border-color: #002C74;
+            background: #e8edf5;
+            color: #002C74;
+            font-weight: 600;
+        }
+        .option.correct {
+            border-color: #1cb56d;
+            background: #e8faf0;
+            color: #1a7a4a;
+            font-weight: 600;
+        }
+        .option.wrong {
+            border-color: #dc3545;
+            background: #ffebee;
+            color: #dc3545;
+        }
+        .answer-box {
+            display: none;
+            background: #f0f7ff;
+            border-left: 4px solid #002C74;
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 14px;
+            font-size: 0.9rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        .answer-box.show { display: block; }
+        .answer-label { font-weight: 700; color: #002C74; margin-bottom: 4px; font-size: 0.8rem; }
+        .flip-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.25);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            width: 100%;
+            touch-action: manipulation;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+        .flip-btn:active { background: rgba(255,255,255,0.25); transform: scale(0.97); }
+        .nav { display: flex; gap: 10px; width: 100%; margin-top: 14px; }
+        .nav button {
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.25);
+            color: white;
+            padding: 14px 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            touch-action: manipulation;
+            transition: background 0.15s;
+        }
+        .nav button:active { background: rgba(255,255,255,0.25); transform: scale(0.97); }
+        .nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+        .nav button.primary { background: #1cb56d; border-color: #1cb56d; flex: 2; }
+        .nav button.primary:active { background: #17a25f; }
+        .key-numbers { display: flex; justify-content: space-between; gap: 6px; margin-top: 16px; width: 100%; }
+        .key-numbers button {
+            background: rgba(255,255,255,0.1);
+            border: 1.5px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.8);
+            padding: 8px 4px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            min-width: 0;
+            transition: all 0.15s;
+        }
+        .key-numbers button.answered { background: rgba(255,255,255,0.25); color: white; }
+        .key-numbers button.current { background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.5); }
+        .key-numbers button.correct-btn { background: rgba(28,181,109,0.4); border-color: #1cb56d; }
+        .key-numbers button.wrong-btn { background: rgba(220,53,69,0.4); border-color: #dc3545; }
+        .key-numbers button:active { transform: scale(0.95); }
+        .score-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .score-big { font-size: 4rem; font-weight: 700; color: #002C74; }
+        .score-label { font-size: 1.1rem; color: #666; margin-top: 8px; }
+        .score-sub { font-size: 0.9rem; color: #888; margin-top: 4px; }
+        .score-detail { display: flex; justify-content: center; gap: 30px; margin-top: 20px; }
+        .score-detail-item { text-align: center; }
+        .score-detail-num { font-size: 1.5rem; font-weight: 700; }
+        .score-detail-label { font-size: 0.75rem; color: #888; margin-top: 2px; }
+        .correct-color { color: #1cb56d; }
+        .wrong-color { color: #dc3545; }
+        .back-btn {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.25);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .tip-box {
+            background: #fff8e1;
+            border-left: 3px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: #5d4037;
+        }
+        .tip-label { font-weight: 700; color: #f57c00; margin-bottom: 4px; font-size: 0.75rem; }
+        .start-screen { text-align: center; padding: 40px 20px; }
+        .start-screen h1 { font-size: 2rem; margin-bottom: 12px; }
+        .start-screen p { color: rgba(255,255,255,0.8); font-size: 1rem; line-height: 1.6; margin-bottom: 24px; }
+        .start-btn {
+            background: #1cb56d;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+        .start-btn:active { transform: scale(0.97); background: #17a25f; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; text-align: left; }
+        .info-item { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 12px; }
+        .info-item .val { color: white; font-size: 1.1rem; font-weight: 700; }
+        .info-item .lab { color: rgba(255,255,255,0.6); font-size: 0.75rem; margin-top: 2px; }
+    </style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+const questions = [
+    {
+        q: "Hvor lenge har du på deg å bestå eksamen etter at du har registrert deg som operatør?",
+        a: "Du har 1 måned fra registreringsdatoen på droneportalen.no",
+        options: ["1 måned fra registreringsdatoen","3 måneder fra registreringsdatoen","6 måneder fra registreringsdatoen","1 år fra registreringsdatoen"],
+        correct: 0,
+        topic: "Operatørregistrering"
+    },
+    {
+        q: "Hva koster operatørregistrering for Åpen kategori i Norge?",
+        a: "Operatørregistrering er gratis gjennom droneportalen.no",
+        options: ["Gratis gjennom droneportalen.no","40 EUR for 5 år","95 EUR for 5 år","125 EUR for 5 år"],
+        correct: 0,
+        topic: "Operatørregistrering"
+    },
+    {
+        q: "Hva er det norske droneoperatør-registreringsportalet?",
+        a: "droneportalen.no — det offisielle norske registeringsportalet for droneoperatører",
+        options: ["droneportalen.no","luftfartstilsynet.no","UASnorway.no","droneinfo.no"],
+        correct: 0,
+        topic: "Operatørregistrering"
+    },
+    {
+        q: "Hvor gammel må du være for å fly droner i Åpen kategori i Norge?",
+        a: "16 år — dette er minimumsalderen for droneflyging i Norge",
+        options: ["16 år","12 år","18 år","Ingen minimumsalder"],
+        correct: 0,
+        topic: "Operatørregistrering"
+    },
+    {
+        q: "Er et tysk droneførersertifikat gyldig i Norge?",
+        a: "Ja — EASA-sertifikater er gjensidig anerkjent på tvers av alle EU/EØS-land, inkludert Norge",
+        options: ["Ja — gjensidig anerkjent i EU/EØS","Nei — hvert land krever eget sertifikat","Bare innenfor samme land","Bare med separat norsk registrering"],
+        correct: 0,
+        topic: "Sertifikat"
+    },
+    {
+        q: "A1/A3 eksamen koster normalt 35 EUR. Når er den GRATIS?",
+        a: "Når du tar den samtidig med operatørregistrering på droneportalen.no — eksamensavgiften frafalles da",
+        options: ["Når den tas samtidig med operatørregistrering på droneportalen.no","Den er aldri gratis","Bare hvis du stryker første gang","Bare for finske borgere"],
+        correct: 0,
+        topic: "Eksamen"
+    },
+    {
+        q: "Hva er bestå-kravene for A1/A3 eksamen?",
+        a: "Du må ha minst 50% i hvert av de 9 fagområdene OG minimum 75% totalt",
+        options: ["50% i hvert fag OG 75% totalt","50% totalt er nok","75% i hvert fag","Bare totalpoengene teller"],
+        correct: 0,
+        topic: "Eksamen"
+    },
+    {
+        q: "Hvor mange forsøk er tillatt på A1/A3 eksamen?",
+        a: "Ubegrensede forsøk — du kan ta eksamen så mange ganger du vil",
+        options: ["Maksimalt 3 forsøk","Maksimalt 5 forsøk","Kun 1 forsøk","Ubegrensede forsøk"],
+        correct: 3,
+        topic: "Eksamen"
+    },
+    {
+        q: "Hvor lenge er droneførersertifikatet gyldig?",
+        a: "5 år fra utstedelsesdatoen — deretter må det fornyes",
+        options: ["1 år","3 år","5 år","Livsvarig"],
+        correct: 2,
+        topic: "Sertifikat"
+    },
+    {
+        q: "Hva er max flyhøyde for ALLE droner i Åpen kategori?",
+        a: "120 meter over bakken (AGL) — dette gjelder alle droner uten unntak",
+        options: ["120 meter AGL","150 meter AGL","100 meter AGL","200 meter AGL"],
+        correct: 0,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva betyr VLOS (Visual Line of Sight)?",
+        a: "Å kunne se dronen med egne øyne til enhver tid uten tekniske hjelpemidler",
+        options: ["Å kunne se dronen med egne øyne til enhver tid","Å fly bare i dagslys","Å holde seg innen 500m fra kontrolleren","Å fly under 120m"],
+        correct: 0,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva er minimum horisontal avstand for A2-kategori (nær mennesker)?",
+        a: "30 meter horisontal avstand fra mennesker",
+        options: ["10 meter","30 meter","50 meter","150 meter"],
+        correct: 1,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva er minimum horisontal avstand for A3-kategori?",
+        a: "150 meter horisontal avstand fra mennesker",
+        options: ["30 meter","50 meter","150 meter","500 meter"],
+        correct: 2,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva er dagslysregelen for droneflyging?",
+        a: "30 minutter før soloppgang til 30 minutter etter solnedgang",
+        options: ["1 time før til 1 time etter solnedgang","30 minutter før begge deler","Soloppgang til solnedgang","Ingen begrensning"],
+        correct: 1,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva er minimumsikten for droneflyging?",
+        a: "5 km — du må kunne se tydelig for å fly trygt",
+        options: ["2 km","3 km","5 km","10 km"],
+        correct: 2,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva er minimum skybase for droneflyging?",
+        a: "150 fot AGL — skyen må være minst denne høyden over bakken",
+        options: ["50 fot AGL","150 fot AGL","300 fot AGL","500 fot AGL"],
+        correct: 1,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva er A2 max hastighet ved flyging nær mennesker?",
+        a: "19 m/s (68 km/t) — dette er max hastighet i A2 subkategori nær mennesker",
+        options: ["10 m/s","19 m/s","25 m/s","50 m/s"],
+        correct: 1,
+        topic: "Flyregler"
+    },
+    {
+        q: "Bør du varsle folk i nærheten før flyging?",
+        a: "Ja — du bør informere folk i umiddelbar nærhet om at flyging vil skje",
+        options: ["Ja — informer folk i umiddelbar nærhet","Nei — det er ikke nødvendig","Bare hvis over menneskemengder","Bare hvis nær bygninger"],
+        correct: 0,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva bør du gjøre hvis værforholdene forverres under flyging?",
+        a: "Land trygt så snart som mulig — sikkerheten kommer alltid først",
+        options: ["Land trygt så snart som mulig","Fortsett for å fullføre oppdraget","Fly høyere","Slå på automatisk modus"],
+        correct: 0,
+        topic: "Flyregler"
+    },
+    {
+        q: "Hva er geovarsling (geo awareness)?",
+        a: "Varsling i dronen app om restriksjoner og begrensninger i luftrommet der du flyr",
+        options: ["Varsling i app om luftromsrestriksjoner der du flyr","GPS-sporing av dronen","Automatisk høydejustering","Værvarsling for dronepilot"],
+        correct: 0,
+        topic: "Teknologi"
+    },
+    {
+        q: "Hva betyr luftrom merket 'P' (Prohibited)?",
+        a: "Luftfart er helt forbudt — området er stengt for all flyging",
+        options: ["Luftfart er helt forbudt","Piloter trenger tillatelse","Fotografering er begrenset","Nødlandinger tillatt"],
+        correct: 0,
+        topic: "Luftrom"
+    },
+    {
+        q: "Hva beskytter luftrom merket 'R' (Restricted)?",
+        a: "Områder der flyging er begrenset — ofte for forsvarsoperasjoner eller andre spesielle formål",
+        options: ["Forsvarsstyrkenes operasjoner","Boligområder","Religiøse bygninger","Jernbaneoperasjoner"],
+        correct: 0,
+        topic: "Luftrom"
+    },
+    {
+        q: "Hva er NOTAM?",
+        a: "Notice to Airmen — kunngjøring om midlertidige flygingsbegrensninger eller endringer",
+        options: ["Notice to Airmen — midlertidige flygingsbegrensninger","National Air Traffic Management","Nordic Aviation Technical Manual","Nettverksbasert luftfart"],
+        correct: 0,
+        topic: "Luftrom"
+    },
+    {
+        q: "Er UAS-geografiske soner alltid låst?",
+        a: "Noen soner kan låses opp via app eller flygeledertjeneste, men enkelte soner er permanent stengt",
+        options: ["Noen kan låses opp, andre er permanent stengt","Alle er alltid låst","Alle kan låses opp","Bare flyplasser har slike soner"],
+        correct: 0,
+        topic: "Luftrom"
+    },
+    {
+        q: "Hvilken dronevekt utløser operatørregistrering?",
+        a: "250g eller mer — ELLER enhver drone med kamera, sensor eller annet nyttelastutstyr",
+        options: ["250g eller mer, eller drone med kamera/sensor","500g eller mer","Bare kommersielle droner","Alle droner uansett vekt"],
+        correct: 0,
+        topic: "Registrering"
+    },
+    {
+        q: "Må du registrere en 249g drone uten kamera?",
+        a: "Nei — droner under 250g uten kamera/sensor er unntatt fra registrering",
+        options: ["Nei — under 250g uten kamera er unntatt","Ja — alle droner må registreres","Bare ved kommersiell flyging","Bare i Norge"],
+        correct: 0,
+        topic: "Registrering"
+    },
+    {
+        q: "Hvor skal operatørregistreringsnummeret vises?",
+        a: "Festet på siden av dronen slik at det er lesbart",
+        options: ["Festet på siden av dronen","I lommen din","På kontrolleren","I appen"],
+        correct: 0,
+        topic: "Registrering"
+    },
+    {
+        q: "Hvem fastsetter EU-wide droneforskrifter?",
+        a: "EASA (European Union Aviation Safety Agency) — EUs luftfartsmyndighet",
+        options: ["EASA (European Union Aviation Safety Agency)","Enkelte EU-land","FN","ICAO"],
+        correct: 0,
+        topic: "Regelverk"
+    },
+    {
+        q: "Hvilken forskrift beskytter personvern ved EU-droneoperasjoner?",
+        a: "GDPR (General Data Protection Regulation) — EUs personvernlov",
+        options: ["GDPR (General Data Protection Regulation)","EU Drone Regulation 2019/945","FAA-regler","ICAO-standarder"],
+        correct: 0,
+        topic: "Regelverk"
+    },
+    {
+        q: "Er personvernreglene like i alle EU-land?",
+        a: "Nei — selv om GDPR er felles, kan personvernregler variere nasjonalt",
+        options: ["Nei — kan variere nasjonalt","Ja — identiske overalt","Kun de grunnleggende prinsippene er like","GDPR er identisk overalt"],
+        correct: 0,
+        topic: "Regelverk"
+    },
+    {
+        q: "Kan du fly en drone etter å ha drukket alkohol?",
+        a: "Nei — alkohol svekker dømmekraft og reaksjonstid. Flyging under påvirkning er forbudt",
+        options: ["Nei — alkohol svekker dømmekraft og reaksjonstid","Ja — hvis du føler deg bra","Ja — bare lett drikking","Bare dagen etter"],
+        correct: 0,
+        topic: "Helse"
+    },
+    {
+        q: "Hvordan påvirker moderat stress en pilot?",
+        a: "Moderat stress kan faktisk øke konsentrasjonen og forbedre reaksjonstiden midlertidig",
+        options: ["Kan øke konsentrasjonen midlertidig","Alltid redusert ytelse","Ingen effekt","Forårsaker varig skade"],
+        correct: 0,
+        topic: "Helse"
+    },
+    {
+        q: "Hva skjer når stressnivået blir for høyt?",
+        a: "Kan forårsake lamhet, panikk, blackouts og svekket beslutningstaking",
+        options: ["Lamhet, panikk, blackouts og svekket beslutningstaking","Ytelsen forbedres","Kun mindre utmattelse","Bedre fokus"],
+        correct: 0,
+        topic: "Helse"
+    },
+    {
+        q: "Hva bør du gjøre hvis du føler deg for trøtt til å fly trygt?",
+        a: "Ikke fly — vent til du er uthvilt. Trøtthet senker reaksjonstiden og svekker dømmekraften",
+        options: ["Ikke fly — vent til du er uthvilt","Fly korte oppdrag for å holde deg våken","Fly med en visuell observatør","Drikk kaffe"],
+        correct: 0,
+        topic: "Helse"
+    },
+    {
+        q: "Kan du fly med reseptbelagte medisiner?",
+        a: "Bare hvis det ikke påvirker ytelsen din — hvis du er i tvil, ikke fly",
+        options: ["Bare hvis det ikke påvirker ytelsen din","Ja — alltid trygt","Nei — alle medisiner forbyr flyging","Ja hvis du føler deg ok"],
+        correct: 0,
+        topic: "Helse"
+    },
+    {
+        q: "Hvordan påvirkes batteriets ytelse i kaldt vær?",
+        a: "Batterikapasiteten reduseres betydelig — kortere flytid og redusert ytelse",
+        options: ["Batterikapasiteten reduseres betydelig","Batteriytelsen forbedres","Ingen effekt","Batteriene lades fortere"],
+        correct: 0,
+        topic: "Batteri"
+    },
+    {
+        q: "Hvordan bør LiPo-batterier lagres for lange perioder?",
+        a: "På 40-60% ladning på et kjølig, tørt sted — verken helt fulladet eller helt tomt",
+        options: ["På 40-60% ladning på et kjølig, tørt sted","Fulladet i brannsikker bag","Helt utladet","I kjøleskapet"],
+        correct: 0,
+        topic: "Batteri"
+    },
+    {
+        q: "Hva er Return to Home (RTH)?",
+        a: "Automatisk nødfunksjon som flyr dronen tilbake til startpunktet ved signalbrudd eller lavt batteri",
+        options: ["Automatisk nødfunksjon som flyr dronen tilbake til startpunktet","En manuell landingsmodus","En hastighetsfunksjon","En batterisparingsmodus"],
+        correct: 0,
+        topic: "Teknologi"
+    },
+    {
+        q: "Hva bør du gjøre hvis du opplever GPS-interferens?",
+        a: "Land umiddelbart og flytt til et annet sted uten interferens",
+        options: ["Land umiddelbart og flytt til et annet sted","Fly høyere for bedre signal","Fortsett å fly","Slå på sport-modus"],
+        correct: 0,
+        topic: "Teknologi"
+    },
+    {
+        q: "Er droneforsikring obligatorisk for Open Category-droner (under 20kg)?",
+        a: "Nei — forsikring er IKKE obligatorisk for droner under 20kg i Åpen kategori, men sterkt anbefalt",
+        options: ["Nei — ikke obligatorisk for under 20kg","Ja — obligatorisk for alle droner","Ja — obligatorisk for over 250g","Nei — bare for kommersielle droner"],
+        correct: 0,
+        topic: "Forsikring"
+    },
+    {
+        q: "Hva bør du sjekke før du flyr en annen persons drone?",
+        a: "Bekreft at dronen er forsikret — sjekk om operatøren har gyldig forsikringsdekning",
+        options: ["Bekreft at dronen er forsikret","Ingenting","Bare hvis den er tung","Forsikring er ikke ditt anliggende"],
+        correct: 0,
+        topic: "Forsikring"
+    },
+    {
+        q: "Hva er målet med luftfartssikkerhet?",
+        a: "Forhindre kriminalitet — beskytte mennesker og eiendom mot sabotasje og kapring",
+        options: ["Forhindre kriminalitet — beskytte mot sabotasje og kapring","Forhindre all droneflyging","Gjøre flyging dyrere","Redusere antall piloter"],
+        correct: 0,
+        topic: "Sikkerhet"
+    },
+    {
+        q: "Hvem er luftfartsmyndigheten i Finland?",
+        a: "Traficom (Finnish Transport and Communications Agency) — den finske luftfartsmyndigheten",
+        options: ["Traficom (Finnish Transport and Communications Agency)","Finske Forsvarsstyrker","Politiet","EASA direkte"],
+        correct: 0,
+        topic: "Myndigheter"
+    },
+    {
+        q: "Hva stemmer om farlig gods ved droneflyging?",
+        a: "Farlig gods krever spesiell godkjenning — vanlige droner kan ikke frakte slik last uten tillatelse",
+        options: ["Farlig gods krever spesiell godkjenning","Alle droner kan frakte farlig gods","Bare militære droner","Det er ingen regler for farlig gods"],
+        correct: 0,
+        topic: "Sikkerhet"
+    },
+    {
+        q: "Hva menes med begrepet situasjonsforståelse (SA)?",
+        a: "Å ha kontroll over hele situasjonen — flyging, luftfartøy, omgivelser, luftrom, vær og andre luftfartøy",
+        options: ["Å ha kontroll over hele situasjonen","Å kunne se dronen visuelt","Å vite dronens batterinivå","Kunne luftromsregler"],
+        correct: 0,
+        topic: "Situasjonsforståelse"
+    },
+    {
+        q: "Er det viktig å gjøre seg kjent med området før en flygning?",
+        a: "Ja — alltid sjekk omgivelser, hindringer, luftrom, vær og restriksjoner før hver flyging",
+        options: ["Ja — alltid sjekke omgivelser, hindringer og luftrom","Nei — dronen har sensorer som tar hånd om dette","Bare hvis du flyr over 100m","Bare før første flyging"],
+        correct: 0,
+        topic: "Situasjonsforståelse"
+    },
+    {
+        q: "Hva bør du vurdere før flyging på et nytt sted?",
+        a: "Omgivelser, luftrom, vær, restriksjoner, NOTAMer og eventuelle tillatelser",
+        options: ["Omgivelser, luftrom, vær, restriksjoner og NOTAMer","Bare værvarselet","Bare batterinivået","Bare dronens tilstand"],
+        correct: 0,
+        topic: "Situasjonsforståelse"
+    },
+    {
+        q: "Hva må du gjøre hvis droneflygningen din forårsaker en ulykke?",
+        a: "Stopp flygingen umiddelbart, assistér hvis mulig, og rapporter til Luftfartstilsynet",
+        options: ["Stopp, assistér, og rapporter til Luftfartstilsynet","Fly hjem umiddelbart","Ta bilder for dokumentasjon","Ingenting hvis ingen så det"],
+        correct: 0,
+        topic: "Situasjonsforståelse"
+    },
+    {
+        q: "Hva er riktig om droner med fast vinge?",
+        a: "Droner med fast vinge trenger vanligvis en runway eller spesialutstyr for start og landing",
+        options: ["Trenger runway eller spesialutstyr for start og landing","Kan lande hvor som helst","Har samme krav som multirotor","Krever aldri tillatelse"],
+        correct: 0,
+        topic: "Operasjoner"
+    },
+    {
+        q: "Hva er geovarsling (geo awareness)?",
+        a: "Teknologi som varsler pilot om restriksjonssoner og luftromsbegrensninger der dronen befinner seg",
+        options: ["Teknologi som varsler pilot om restriksjonssoner","GPS-sporing av dronen","Automatisk høydejustering","Værvarsling for dronepilot"],
+        correct: 0,
+        topic: "Teknologi"
+    },
+    {
+        q: "Hva bør du sjekke på en drone-app før hver flyging?",
+        a: "Luftromsbegrensninger, UAS-soner, NOTAMer, værog autorisasjonskrav",
+        options: ["Luftromsbegrensninger, UAS-soner, NOTAMer, vær","Bare værvarselet","Bare batterinivået","Bare programvaren"],
+        correct: 0,
+        topic: "Flyregler"
+    }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let showAnswer = false;
+
+function renderStart() {
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="card start-screen">
+            <h1>A1/A3 Drone Eksamen</h1>
+            <p>50 spørsmål basert på offisielle EASA/Norsk CAA-regler.<br>50% i hvert fag + 75% totalt for å bestå.</p>
+            <div class="info-grid">
+                <div class="info-item"><div class="val">${questions.length}</div><div class="lab">Spørsmål</div></div>
+                <div class="info-item"><div class="val">50% + 75%</div><div class="lab">Krav for å bestå</div></div>
+                <div class="info-item"><div class="val">120m</div><div class="lab">Max høyde</div></div>
+                <div class="info-item"><div class="val">16 år</div><div class="lab">Minstealder</div></div>
+            </div>
+            <button class="start-btn" onclick="renderQuiz()">Start Quiz</button>
+            <a href="https://htmlpreview.github.io/?https://gist.githubusercontent.com/Avamilk/408fba87e282140ad24696a23fec150b/raw/drone-links-v2.html" class="back-btn">Ressurser →</a>
+        </div>
+    `;
+}
+
+function renderQuiz() {
+    const q = questions[current];
+    const app = document.getElementById('app');
+    const answered = answers[current] !== null;
+    const progress = ((current) / questions.length) * 100;
+
+    let optionsHtml = q.options.map((opt, i) => {
+        let cls = 'option';
+        if (answered) {
+            if (i === q.correct) cls += ' correct';
+            else if (i === answers[current]) cls += ' wrong';
+        } else if (answers[current] === i) {
+            cls += ' selected';
+        }
+        return `<div class="${cls}" onclick="selectOpt(${i})">${opt}</div>`;
+    }).join('');
+
+    let answerHtml = '';
+    if (answered || showAnswer) {
+        answerHtml = `
+            <div class="answer-box show">
+                <div class="answer-label">Riktig svar:</div>
+                ${q.a}
+            </div>
+        `;
+    }
+
+    let navHtml = '';
+    if (answered) {
+        navHtml = `
+            <div class="nav">
+                <button ${current === 0 ? 'disabled' : ''} onclick="prev()">← Tilbake</button>
+                <button class="primary" onclick="next()">${current === questions.length - 1 ? 'Se resultat' : 'Neste →'}</button>
+            </div>
+        `;
+    } else {
+        navHtml = `
+            <button class="flip-btn" onclick="toggleAnswer()">Vis svar</button>
+            <div class="nav">
+                <button ${current === 0 ? 'disabled' : ''} onclick="prev()">← Tilbake</button>
+                <button class="primary" onclick="next()">${current === questions.length - 1 ? 'Se resultat' : 'Neste →'}</button>
+            </div>
+        `;
+    }
+
+    let keyNums = answers.map((a, i) => {
+        let cls = 'key-numbers button';
+        if (a !== null) {
+            cls += a === questions[i].correct ? ' correct-btn' : ' wrong-btn';
+        }
+        if (i === current) cls += ' current';
+        return `<button class="${cls}" onclick="jump(${i})">${i + 1}</button>`;
+    }).join('');
+
+    app.innerHTML = `
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+        <div class="card">
+            <div class="q-header">
+                <span class="q-num">${current + 1} / ${questions.length}</span>
+                <span class="q-topic">${q.topic}</span>
+            </div>
+            <div class="q-text">${q.q}</div>
+            <div class="options">${optionsHtml}</div>
+            ${answerHtml}
+            ${navHtml}
+            <div class="key-numbers">${keyNums}</div>
+        </div>
+    `;
+}
+
+function renderResult() {
+    const correct = answers.filter((a, i) => a === questions[i].correct).length;
+    const wrong = answers.filter((a, i) => a !== null && a !== questions[i].correct).length;
+    const skipped = answers.filter(a => a === null).length;
+    const pct = Math.round((correct / questions.length) * 100);
+    const pass = pct >= 75;
+
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="score-card">
+            <div class="score-big ${pass ? 'correct-color' : 'wrong-color'}">${pct}%</div>
+            <div class="score-label">${pass ? 'Bestått!' : 'Ikke bestått'}</div>
+            <div class="score-sub">${correct} riktige av ${questions.length} spørsmål</div>
+            <div class="score-detail">
+                <div class="score-detail-item">
+                    <div class="score-detail-num correct-color">${correct}</div>
+                    <div class="score-detail-label">Riktige</div>
+                </div>
+                <div class="score-detail-item">
+                    <div class="score-detail-num wrong-color">${wrong}</div>
+                    <div class="score-detail-label">Gale</div>
+                </div>
+                <div class="score-detail-item">
+                    <div class="score-detail-num" style="color:#888">${skipped}</div>
+                    <div class="score-detail-label">Hoppet over</div>
+                </div>
+            </div>
+            <div style="margin-top:24px;">
+                <button class="start-btn" onclick="restart()">Prøv igjen</button>
+            </div>
+            <div style="margin-top:12px;">
+                <a href="https://htmlpreview.github.io/?https://gist.githubusercontent.com/Avamilk/408fba87e282140ad24696a23fec150b/raw/drone-links-v2.html" class="back-btn">Ressurser →</a>
+            </div>
+        </div>
+    `;
+}
+
+function selectOpt(i) {
+    if (answers[current] !== null) return;
+    answers[current] = i;
+    showAnswer = true;
+    renderQuiz();
+}
+
+function toggleAnswer() {
+    showAnswer = !showAnswer;
+    renderQuiz();
+}
+
+function next() {
+    if (current < questions.length - 1) {
+        current++;
+        showAnswer = answers[current] !== null;
+        renderQuiz();
+    } else {
+        renderResult();
+    }
+}
+
+function prev() {
+    if (current > 0) {
+        current--;
+        showAnswer = true;
+        renderQuiz();
+    }
+}
+
+function jump(i) {
+    current = i;
+    showAnswer = answers[current] !== null;
+    renderQuiz();
+}
+
+function restart() {
+    current = 0;
+    answers = new Array(questions.length).fill(null);
+    showAnswer = false;
+    renderQuiz();
+}
+
+renderStart();
+</script>
+</body>
+</html>
